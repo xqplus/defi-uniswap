@@ -101,4 +101,13 @@ library UniswapV2Library {
         uint256 denominator = (reserveOut - amountOut) * 997;
         amountIn = numerator / denominator;
     }
+
+    // y0 / x0 = (y0 + dy) / (x0 + dx)
+    // => y0 / x0 = dy / dx
+    // => dy = y0 * dx / x0
+    function quote(uint256 amountA, uint256 reserveA, uint256 reserveB) internal pure returns (uint256 amountB) {
+        if (amountA == 0) revert InsufficientAmount();
+        if (reserveA == 0 || reserveB == 0) revert InsufficientLiquidity();
+        amountB = reserveB * amountA / reserveA;
+    }
 }

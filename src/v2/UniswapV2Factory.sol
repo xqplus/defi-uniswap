@@ -1,13 +1,19 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: SEE LICENSE IN LICENSE
 pragma solidity ^0.8.24;
+
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
 import "./BaseErrors.sol";
 import {IUniswapV2Factory} from "./interfaces/IUniswapV2Factory.sol";
 import {UniswapV2Library} from "./libraries/UniswapV2Library.sol";
 import {IUniswapV2Pair, UniswapV2Pair} from "./UniswapV2Pair.sol";
 
-contract UniswapV2Factory is IUniswapV2Factory {
+contract UniswapV2Factory is IUniswapV2Factory, Ownable {
+    address private s_feeTo;
+
     event PairCreated(address indexed token0, address indexed token1, address pair);
+
+    constructor() Ownable(msg.sender) {}
 
     function createPair(address tokenA, address tokenB) external override returns (address pair) {
         (address p, address token0, address token1) = UniswapV2Library.sortPairFor(address(this), tokenA, tokenB);
@@ -24,5 +30,13 @@ contract UniswapV2Factory is IUniswapV2Factory {
         IUniswapV2Pair(pair).initialize(token0, token1);
         // ... needs store tokens-pair mapping ?
         emit PairCreated(token0, token1, pair);
+    }
+
+    function setFeeTo(address feeTo) public override onlyOwner {
+        s_feeTo = feeTo;
+    }
+
+    function getFeeTo() public view override returns (address feeTo) {
+        feeTo = s_feeTo;
     }
 }
