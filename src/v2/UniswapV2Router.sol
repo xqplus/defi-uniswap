@@ -36,8 +36,8 @@ contract UniswapV2Router is IUniswapV2Router {
 
         (address pair,,) = UniswapV2Library.sortPairFor(i_factory, req.tokenA, req.tokenB);
         IERC20(req.tokenA).safeTransferFrom(msg.sender, pair, amountA);
-        IERC20(req.tokenB).safeTransferFrom(msg.sender, pair, amountB);   
-        
+        IERC20(req.tokenB).safeTransferFrom(msg.sender, pair, amountB);
+
         liquidity = IUniswapV2Pair(pair).mint(req.to);
     }
 

@@ -29,5 +29,7 @@ interface IUniswapV2Router {
         uint32 deadline
     ) external returns (uint256[] memory amounts);
 
-    function addLiquidity(AddLiquidityRequest calldata req) external returns (uint256 amountA, uint256 amountB, uint256 liquidity);
+    function addLiquidity(AddLiquidityRequest calldata req)
+        external
+        returns (uint256 amountA, uint256 amountB, uint256 liquidity);
 }
