@@ -32,4 +32,14 @@ interface IUniswapV2Router {
     function addLiquidity(AddLiquidityRequest calldata req)
         external
         returns (uint256 amountA, uint256 amountB, uint256 liquidity);
+
+    function removeLiquidity(
+        address tokenA,
+        address tokenB,
+        uint256 liquidity,
+        uint256 amountAMin,
+        uint256 amountBMin,
+        address to,
+        uint32 deadline
+    ) external returns (uint256 amountA, uint256 amountB);
 }

@@ -7,6 +7,8 @@
   - [Swap](#swap)
   - [Create Pool](#create-pool)
   - [Add Liquidity](#add-liquidity)
+  - [Remove Liquidity](#remove-liquidity)
+  - [Flash Swap](#flash-swap)
 
 ## Uniswap V2
 
@@ -30,7 +32,6 @@ There are three important contracts in uniswap v2 protocol:
 ### Swap
 
 **swap without fee**
-
 ```
 Alice swaps dx for dy
 Find dy:
@@ -45,7 +46,6 @@ dy without fee:
 ```
 
 **swap with fee**
-
 ```
 Alice swaps dx for dy
 Swap fee charged on token in:
@@ -59,7 +59,6 @@ dy with fee:
 ```
 
 **spot price (mid price)**
-
 ```
 spot price = current price = y0 / x0 = sport price of token X in terms of token Y
 execution price = tokens received / sent
@@ -74,7 +73,6 @@ dy = y0 * dx / (x0 + dx) => -dy / dx = -y0 / x0 + dx
 Difference between the price you expect to receive vs what you actually received
 
 Example:
-
 ```
 Before swap:
     
@@ -116,7 +114,7 @@ pair = address(uint160(uint256(hash)));
 
 ### Add Liquidity
 
-**Mint pool shares:**
+**mint pool shares:**
 ```
 T = Total shares
 S = Shares to mint
@@ -132,7 +130,7 @@ Solve for s:
     s = (L1 - L0) * T / L0
 ```
 
-**Burn pool shares:**
+**burn pool shares:**
 ```
 T = Total shares
 S = Shares to mint
@@ -148,7 +146,7 @@ Solve for L0 - L1
     L0 - L1 = s * L0 / T
 ```
 
-**Add Liquidity:**
+**add liquidity:**
 ```
 How many dx and dy to add ?
 Price after add liquidity = Price before:
@@ -156,7 +154,7 @@ Price after add liquidity = Price before:
     y0 / x0 = (y0 + dy) / (x0 + dx) => y0 / x0 = dy / dx
 ```
 
-**Pool shares:**
+**pool shares:**
 ```
 How many shares to mint ?
 s = shares to mint
@@ -168,3 +166,63 @@ L0 = liquidity before
     => (L1 - L0) / L0 = dx / x0 = dy / y0
     => s = dx * T / x0 = dy * T / y0
 ```
+
+### Remove Liquidity
+
+**remove liquidity**
+```math
+How many dx and dy to withdraw ?
+s = shares to burn
+T = total shares
+L0 = liquidity before
+L1 = liquidity after
+
+    L0 - L1 = s * L0 / T
+    y0 / x0 = (y0 - dy) / (x0 - dx) => y0 / x0 = dy / dx
+    L = sqrt(x * y)
+    => (L0 - L1) / L0 = dx / x0 = dy / y0 = s / T
+    => dx = x0 * s / T
+    => dy = y0 * s / T
+```
+
+### Flash Swap
+
+**flash swap fee**
+```math
+borrow dx0
+repay dx1 = dx0 + fee
+x0 = reserve before
+
+flash swap fee equation
+
+    x0 - dx0 + 0.997 * dx1 >= x0
+
+flash swap fee
+
+    fee = 3 / 997 * dx0
+```
+
+### Twap
+
+**Uniswap V2 TWAP**
+
+TWAP: time weighted average price
+
+$p_i =$ Price of token x in terms of token y between time $t_i \leq t < t_{i+1}$
+
+$\Delta t_i = t_{i+1} - t_i$
+
+TWAP from $t_0$ to $t_n$
+
+$$
+\frac{\Delta t_0}{t_n - t_0}p_0 + \frac{\Delta t_1}{t_n - t_0}p_1 + ... + \frac{\Delta t_{n-1}}{t_n - t_0}p_{n-1}
+$$
+
+TWAP from $t_k$ to $t_n$
+
+$$
+\frac{\Delta t_k}{t_n - t_k}p_k + \frac{\Delta t_{k+1}}{t_n - t_k}p_{k+1} + ... + \frac{\Delta t_{n-1}}{t_n - t_k}p_{n-1}
+= \frac{\sum_{i=k}^{n-1} \Delta t_i  p_i}{t_n - t_k}
+$$
+
+$c_j =$ cumulative price up to $t_j = \sum_{i=0}^{j-1} \Delta t_i p_i$
